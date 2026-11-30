@@ -1,5 +1,5 @@
 import type { Feature, Milestone } from "../types";
-import { ScreenBuffer, TUI_PALETTE, textCellWidth, truncateText, type CellStyle } from "./screen";
+import { glyphCellWidth, ScreenBuffer, segmentText, TUI_PALETTE, textCellWidth, truncateText, type CellStyle } from "./screen";
 import {
   drawPill,
   getStatusStyle,
@@ -813,12 +813,20 @@ export function renderWaterfallGraphView(
 
     const clipWrite = (wx: number, wy: number, text: string, maxW: number, style?: CellStyle) => {
       if (wy < innerRect.y || wy >= innerRect.y + innerRect.h) return;
-      const glyphs = Array.from(truncateText(text, maxW));
-      for (let i = 0; i < glyphs.length; i++) {
-        const cx = wx + i;
-        if (cx >= innerRect.x && cx < innerRect.x + innerRect.w) {
-          buf.put(cx, wy, glyphs[i]!, style);
+      const rightEdge = innerRect.x + innerRect.w;
+      let cx = wx;
+      for (const glyph of segmentText(truncateText(text, maxW))) {
+        const w = glyphCellWidth(glyph);
+        if (w === 0) {
+          if (cx > innerRect.x && cx <= rightEdge) {
+            buf.put(cx - 1, wy, glyph, style);
+          }
+          continue;
         }
+        if (cx >= innerRect.x && cx + w <= rightEdge) {
+          buf.put(cx, wy, glyph, style);
+        }
+        cx += w;
       }
     };
 
@@ -874,7 +882,7 @@ export function renderWaterfallGraphView(
           bold: !isDimmed,
           dim: isDimmed,
         });
-        clipWrite(sx + node.w - 3, sy + 1, st.icon, 1, { fg: st.fg, bg: fillBg, bold: true });
+        clipWrite(sx + node.w - 3, sy + 1, st.icon, 1, { fg: st.fg, bg: fillBg, bold: true, dim: isDimmed });
         const done = f.ship_criteria.filter((c) => c.done).length;
         const total = f.ship_criteria.length;
         const leftMeta = f.milestone + (f.area ? ` · ${f.area}` : "");

@@ -241,6 +241,33 @@ describe("TUI graph", () => {
       expect(into.length).toBe(3);
     }
   });
+
+  test("wide glyphs (CJK/emoji) render without blanking cells or overwriting the viewport right border", () => {
+    buildAurora(tempDir);
+    const { ctrl } = tui(tempDir, 80, 24);
+    press(ctrl, "2");
+    expect(screenText(ctrl)).toContain("通");
+
+    for (const zoomKey of ["+", "0"] as const) {
+      press(ctrl, zoomKey);
+      if (ctrl.getState().graphSelectedId === "notification-center") press(ctrl, "k");
+      for (let i = 0; i < 20 && ctrl.getState().graphSelectedId !== "notification-center"; i++) press(ctrl, "j");
+      expect(ctrl.getState().graphSelectedId).toBe("notification-center");
+      expect(screenText(ctrl)).toContain("通知センター");
+    }
+
+    // Pan so notification-center's CJK title straddles the right viewport edge; border '│' must stay intact.
+    const vp = hits(ctrl, "graph-viewport")[0]!;
+    const layout = layoutForCamera(ctrl.getState().payload.features, ctrl.getState().payload.milestones, ctrl.getState().graphCamera);
+    const node = layout.nodes.get("notification-center")!;
+    for (let dx = 2; dx <= 8; dx++) {
+      ctrl.getState().graphCamera.tx = vp.w - node.x - dx;
+      ctrl.render();
+      for (let y = vp.y; y < vp.y + vp.h; y++) {
+        expect(ctrl.getBuffer().getCell(vp.x + vp.w, y)?.ch).toBe("│");
+      }
+    }
+  });
 });
 
 describe("TUI footer, keys, overlays and refresh", () => {
