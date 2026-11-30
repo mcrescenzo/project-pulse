@@ -405,7 +405,8 @@ describeUi("web Activity", () => {
   test(
     "no-git notes state, empty state and error state with Retry",
     async () => {
-      buildAurora(tempDir);
+      const aurora = buildAurora(tempDir);
+      aurora.logFeaturePulse({ id: "crdt-core", note: "Recent note inside the 7d window." });
       const page = await open(tempDir);
       await page.locator("#tab-activity").click();
       await page.locator('[data-state="no-git"]').waitFor();
