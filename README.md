@@ -21,7 +21,7 @@ Planning tends to end up either buried in granular task trackers or in a hand-ma
   </tr>
   <tr>
     <td><img src="docs/images/tui-roadmap.png" alt="Terminal dashboard: Roadmap ledger at 120 columns" /></td>
-    <td><img src="docs/images/tui-graph.png" alt="Terminal dashboard: the dependency graph fitted to 80x24" /></td>
+    <td><img src="docs/images/tui-graph.png" alt="Terminal dashboard: dependency graph with upstream and downstream tracing at 100% zoom" /></td>
   </tr>
 </table>
 
